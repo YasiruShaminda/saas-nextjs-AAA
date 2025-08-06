@@ -38,14 +38,12 @@ export function Navigation() {
         <SidebarMenu className="p-2">
             {navItems.map((item) => (
                 <SidebarMenuItem key={item.href}>
-                <Link href={item.href} legacyBehavior passHref>
-                    <SidebarMenuButton asChild isActive={pathname === item.href} tooltip={item.label}>
-                    <a>
+                  <Link href={item.href}>
+                    <SidebarMenuButton isActive={pathname === item.href} tooltip={item.label}>
                         <item.icon />
                         <span>{item.label}</span>
-                    </a>
                     </SidebarMenuButton>
-                </Link>
+                  </Link>
                 </SidebarMenuItem>
             ))}
         </SidebarMenu>
@@ -55,14 +53,12 @@ export function Navigation() {
             <SidebarMenu>
                 {settingsItems.map((item) => (
                     <SidebarMenuItem key={item.href}>
-                    <Link href={item.href} legacyBehavior passHref>
-                        <SidebarMenuButton asChild isActive={pathname === item.href} tooltip={item.label}>
-                        <a>
+                      <Link href={item.href}>
+                        <SidebarMenuButton isActive={pathname === item.href} tooltip={item.label}>
                             <item.icon />
                             <span>{item.label}</span>
-                        </a>
                         </SidebarMenuButton>
-                    </Link>
+                      </Link>
                     </SidebarMenuItem>
                 ))}
             </SidebarMenu>
