@@ -1,4 +1,7 @@
 
+'use client';
+
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -28,6 +31,17 @@ const userRoles = [
 ];
 
 export default function SettingsPage() {
+    const [sharedSecret, setSharedSecret] = useState("a8b2c1d4e6f3g7h9i1j3k2l5m8n");
+    
+    const generateSecret = () => {
+        setSharedSecret(Math.random().toString(36).substring(2));
+    }
+
+    const copyToClipboard = (text: string) => {
+        navigator.clipboard.writeText(text);
+        // Maybe show a toast notification here
+    }
+
   return (
     <div className="flex flex-col gap-8">
       <div>
@@ -41,7 +55,7 @@ export default function SettingsPage() {
           <TabsTrigger value="security">Security</TabsTrigger>
           <TabsTrigger value="notifications">Notifications</TabsTrigger>
           <TabsTrigger value="api">API</TabsTrigger>
-          <TabsTrigger value="radius">RADIUS</TabsTrigger>
+          <TabsTrigger value="controller">Controller Setup</TabsTrigger>
           <TabsTrigger value="audit">Audit Trail</TabsTrigger>
         </TabsList>
 
@@ -194,28 +208,49 @@ export default function SettingsPage() {
             </Card>
         </TabsContent>
         
-        <TabsContent value="radius">
+        <TabsContent value="controller">
             <Card className="glass-card">
                 <CardHeader>
-                    <CardTitle>FreeRADIUS Configuration</CardTitle>
-                    <CardDescription>Configure connection details for your RADIUS server.</CardDescription>
+                    <CardTitle>Controller Setup</CardTitle>
+                    <CardDescription>Use these details to configure your network controller for RADIUS authentication.</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4 max-w-lg">
+                <CardContent className="space-y-6 max-w-2xl">
                     <div className="space-y-2">
-                        <Label htmlFor="radius-ip">Server IP</Label>
-                        <Input id="radius-ip" defaultValue="127.0.0.1" />
+                        <Label>RADIUS Server IPs</Label>
+                        <div className="flex items-center gap-2">
+                            <Input readOnly value="198.51.100.1" className="font-mono"/>
+                            <Button variant="ghost" size="icon" onClick={() => copyToClipboard('198.51.100.1')}><Copy/></Button>
+                            <Badge variant="secondary">Primary</Badge>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <Input readOnly value="198.51.100.2" className="font-mono"/>
+                            <Button variant="ghost" size="icon" onClick={() => copyToClipboard('198.51.100.2')}><Copy/></Button>
+                            <Badge variant="secondary">Secondary</Badge>
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-6">
+                        <div className="space-y-2">
+                            <Label>Authentication Port</Label>
+                            <Input readOnly value="1812" />
+                        </div>
+                         <div className="space-y-2">
+                            <Label>Accounting Port</Label>
+                            <Input readOnly value="1813" />
+                        </div>
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="radius-port">Authentication Port</Label>
-                        <Input id="radius-port" defaultValue="1812" type="number" />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="radius-secret">Shared Secret</Label>
-                        <Input id="radius-secret" type="password" defaultValue="testing123" />
+                        <Label>Shared Secret</Label>
+                         <div className="flex items-center gap-2">
+                            <Input type="password" readOnly value={sharedSecret} className="font-mono"/>
+                            <Button variant="ghost" size="icon" onClick={() => copyToClipboard(sharedSecret)}><Copy/></Button>
+                        </div>
                     </div>
                 </CardContent>
                 <CardFooter>
-                    <Button>Test Connection &amp; Save</Button>
+                    <Button variant="outline" onClick={generateSecret}>
+                        <RefreshCw className="mr-2" />
+                        Regenerate Secret
+                    </Button>
                 </CardFooter>
             </Card>
         </TabsContent>
