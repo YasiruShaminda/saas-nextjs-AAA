@@ -25,6 +25,7 @@ import {
   CreditCard,
   FlaskConical,
   Building2,
+  FileText,
 } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Separator } from '../ui/separator';
@@ -43,6 +44,7 @@ const navItems = [
   { href: '/organizations', label: 'Organizations', icon: Building2 },
   { href: '/database', label: 'Database', icon: Database },
   { href: '/workflows', label: 'Workflow Designer', icon: Waypoints },
+  { href: '/profiles', label: 'Profiles', icon: FileText },
   { href: '/testing', label: 'Testing', icon: FlaskConical },
   { href: '/vendors', label: 'Vendor Profiles', icon: BookUser },
   { href: '/billing', label: 'Billing', icon: CreditCard },

@@ -30,9 +30,14 @@ const sampleProducts = [
 ];
 
 const sampleGroups = [
-    { id: 'grp_1', name: 'Enterprise', description: 'Corporate users with full access', subscribers: 2},
-    { id: 'grp_2', name: 'FTTX', description: 'Fiber-to-the-home residential users', subscribers: 1},
-    { id: 'grp_3', name: 'Guest', description: 'Guest wifi users with limited access', subscribers: 1},
+    { id: 'grp_1', name: 'Enterprise', description: 'Corporate users with full access', subscribers: 2, profile: 'Enterprise AAA' },
+    { id: 'grp_2', name: 'FTTX', description: 'Fiber-to-the-home residential users', subscribers: 1, profile: 'Wi-Fi Hotspot (Auth-Only)'},
+    { id: 'grp_3', name: 'Guest', description: 'Guest wifi users with limited access', subscribers: 1, profile: 'Wi-Fi Hotspot (Auth-Only)'},
+];
+
+const sampleProfiles = [
+    { id: 'tpl-wifi-hotspot', name: 'Wi-Fi Hotspot (Auth-Only)'},
+    { id: 'tpl-enterprise-aaa', name: 'Enterprise AAA' },
 ];
 
 
@@ -336,6 +341,15 @@ export default function SubscribersPage() {
                                                 <Label htmlFor="g-desc" className="text-right">Description</Label>
                                                 <Input id="g-desc" placeholder="e.g. Corporate users" className="col-span-3" />
                                             </div>
+                                            <div className="grid grid-cols-4 items-center gap-4">
+                                                <Label htmlFor="g-profile" className="text-right">RADIUS Profile</Label>
+                                                <Select>
+                                                    <SelectTrigger className="col-span-3"><SelectValue placeholder="Select a profile" /></SelectTrigger>
+                                                    <SelectContent>
+                                                        {sampleProfiles.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
                                         </div>
                                         <DialogFooter>
                                             <Button type="submit">Save Group</Button>
@@ -350,6 +364,7 @@ export default function SubscribersPage() {
                                     <TableRow>
                                         <TableHead>Group Name</TableHead>
                                         <TableHead>Description</TableHead>
+                                        <TableHead>RADIUS Profile</TableHead>
                                         <TableHead>Subscribers</TableHead>
                                         <TableHead className="text-right">Actions</TableHead>
                                     </TableRow>
@@ -359,6 +374,7 @@ export default function SubscribersPage() {
                                         <TableRow key={group.id}>
                                             <TableCell className="font-medium">{group.name}</TableCell>
                                             <TableCell>{group.description}</TableCell>
+                                            <TableCell><Badge variant="outline">{group.profile}</Badge></TableCell>
                                             <TableCell>{group.subscribers}</TableCell>
                                             <TableCell className="text-right">
                                                  <DropdownMenu>
@@ -380,5 +396,3 @@ export default function SubscribersPage() {
         </div>
     );
 }
-
-    

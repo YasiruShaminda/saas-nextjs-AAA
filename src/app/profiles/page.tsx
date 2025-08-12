@@ -1,0 +1,286 @@
+
+'use client';
+
+import { useState } from 'react';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { PlusCircle, Trash2, Copy, FileText, Wifi, Building, SlidersHorizontal, Search } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
+
+type Attribute = {
+    id: string;
+    name: string;
+    op: string;
+    value: string;
+};
+
+type Profile = {
+    id: string;
+    name: string;
+    description: string;
+    isTemplate?: boolean;
+    authEnabled: boolean;
+    acctEnabled: boolean;
+    checkAttributes: Attribute[];
+    replyAttributes: Attribute[];
+    vendorAttributes: Attribute[];
+};
+
+const initialProfiles: Profile[] = [
+    {
+        id: 'tpl-wifi-hotspot',
+        name: 'Wi-Fi Hotspot (Auth-Only)',
+        description: 'Simple authentication for public Wi-Fi. No accounting.',
+        isTemplate: true,
+        authEnabled: true,
+        acctEnabled: false,
+        checkAttributes: [{ id: 'a1', name: 'User-Password', op: '==', value: 'some_password' }],
+        replyAttributes: [{ id: 'r1', name: 'Session-Timeout', op: ':=', value: '3600' }],
+        vendorAttributes: [],
+    },
+    {
+        id: 'tpl-enterprise-aaa',
+        name: 'Enterprise AAA',
+        description: 'Full AAA profile for corporate networks with accounting.',
+        isTemplate: true,
+        authEnabled: true,
+        acctEnabled: true,
+        checkAttributes: [],
+        replyAttributes: [
+            { id: 'r2', name: 'Framed-IP-Address', op: ':=', value: '192.168.10.1' },
+            { id: 'r3', name: 'Class', op: ':=', value: 'enterprise-users' },
+        ],
+        vendorAttributes: [{ id: 'v1', name: 'Cisco-AVPair', op: ':=', value: 'ip:vlan=100' }],
+    }
+];
+
+const operators = ['==', '!=', ':=', '+=', '>', '<'];
+
+export default function ProfilesPage() {
+    const [profiles, setProfiles] = useState<Profile[]>(initialProfiles);
+    const [selectedProfile, setSelectedProfile] = useState<Profile>(profiles[0]);
+
+    const handleSelectProfile = (profileId: string) => {
+        const profile = profiles.find(p => p.id === profileId);
+        if (profile) {
+            setSelectedProfile(profile);
+        }
+    };
+
+    const duplicateProfile = () => {
+        const newId = `custom-${Date.now()}`;
+        const newProfile: Profile = {
+            ...selectedProfile,
+            id: newId,
+            name: `${selectedProfile.name} (Copy)`,
+            isTemplate: false,
+        };
+        setProfiles(prev => [...prev, newProfile]);
+        setSelectedProfile(newProfile);
+    };
+
+    const updateSelectedProfile = (field: keyof Profile, value: any) => {
+        if (selectedProfile.isTemplate) return;
+        setSelectedProfile(prev => ({...prev, [field]: value}));
+    };
+    
+    const addAttribute = (type: 'checkAttributes' | 'replyAttributes' | 'vendorAttributes') => {
+        if (selectedProfile.isTemplate) return;
+        const newAttr: Attribute = { id: `attr-${Date.now()}`, name: '', op: ':=', value: '' };
+        updateSelectedProfile(type, [...selectedProfile[type], newAttr]);
+    };
+    
+    const removeAttribute = (type: 'checkAttributes' | 'replyAttributes' | 'vendorAttributes', attrId: string) => {
+        if (selectedProfile.isTemplate) return;
+        updateSelectedProfile(type, selectedProfile[type].filter(a => a.id !== attrId));
+    };
+
+    const handleAttributeChange = (type: 'checkAttributes' | 'replyAttributes' | 'vendorAttributes', attrId: string, field: keyof Attribute, value: string) => {
+        if (selectedProfile.isTemplate) return;
+        const updatedAttrs = selectedProfile[type].map(attr => 
+            attr.id === attrId ? { ...attr, [field]: value } : attr
+        );
+        updateSelectedProfile(type, updatedAttrs);
+    };
+
+    const saveProfile = () => {
+        if(selectedProfile.isTemplate) return;
+        setProfiles(prev => prev.map(p => p.id === selectedProfile.id ? selectedProfile : p));
+        alert(`Profile "${selectedProfile.name}" saved!`);
+    }
+
+    return (
+        <div className="grid h-full min-h-[calc(100vh-8rem)] grid-cols-1 gap-6 md:grid-cols-[300px_1fr]">
+            <aside>
+                <Card className="glass-card sticky top-24">
+                    <CardHeader>
+                        <CardTitle>Profile Templates</CardTitle>
+                        <CardDescription>Select a base to view or duplicate.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="p-2">
+                        <ScrollArea className="h-[60vh]">
+                            <div className="p-2 space-y-4">
+                                <div>
+                                    <h3 className="mb-2 text-sm font-semibold text-muted-foreground">Scenarios</h3>
+                                    <div className="space-y-1">
+                                        {profiles.filter(p => p.isTemplate).map(profile => (
+                                            <Button
+                                                key={profile.id}
+                                                variant={selectedProfile.id === profile.id ? 'secondary' : 'ghost'}
+                                                className="w-full justify-start"
+                                                onClick={() => handleSelectProfile(profile.id)}
+                                            >
+                                                {profile.name.includes('Wi-Fi') ? <Wifi className="mr-2" /> : <Building className="mr-2" />}
+                                                {profile.name}
+                                            </Button>
+                                        ))}
+                                    </div>
+                                </div>
+                                <Separator />
+                                <div>
+                                    <h3 className="mb-2 text-sm font-semibold text-muted-foreground">My Profiles</h3>
+                                    <div className="space-y-1">
+                                         {profiles.filter(p => !p.isTemplate).map(profile => (
+                                            <Button
+                                                key={profile.id}
+                                                variant={selectedProfile.id === profile.id ? 'secondary' : 'ghost'}
+                                                className="w-full justify-start"
+                                                onClick={() => handleSelectProfile(profile.id)}
+                                            >
+                                                <FileText className="mr-2" />
+                                                {profile.name}
+                                            </Button>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </ScrollArea>
+                    </CardContent>
+                </Card>
+            </aside>
+            <main>
+                <Card className="glass-card min-h-[calc(100vh-10rem)]">
+                    <CardHeader>
+                        <div className="flex justify-between items-start">
+                            <div>
+                                <CardTitle className="font-headline text-2xl">{selectedProfile.name}</CardTitle>
+                                <CardDescription>{selectedProfile.description}</CardDescription>
+                            </div>
+                            <div className="flex gap-2">
+                                {selectedProfile.isTemplate && <Button onClick={duplicateProfile}><Copy className="mr-2" /> Duplicate & Edit</Button>}
+                                {!selectedProfile.isTemplate && <Button onClick={saveProfile}>Save Profile</Button>}
+                            </div>
+                        </div>
+                        {selectedProfile.isTemplate && <p className="text-sm text-yellow-400 mt-2">This is a read-only template. Duplicate to make changes.</p>}
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Core Settings</CardTitle>
+                            </CardHeader>
+                            <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div className="space-y-2">
+                                    <Label htmlFor="profile-name">Profile Name</Label>
+                                    <Input id="profile-name" value={selectedProfile.name} onChange={(e) => updateSelectedProfile('name', e.target.value)} disabled={selectedProfile.isTemplate} />
+                                </div>
+                                <div className="flex items-center space-x-2 pt-6">
+                                    <Switch id="auth-enabled" checked={selectedProfile.authEnabled} onCheckedChange={(c) => updateSelectedProfile('authEnabled', c)} disabled={selectedProfile.isTemplate} />
+                                    <Label htmlFor="auth-enabled">Authentication</Label>
+                                </div>
+                                <div className="flex items-center space-x-2 pt-6">
+                                    <Switch id="acct-enabled" checked={selectedProfile.acctEnabled} onCheckedChange={(c) => updateSelectedProfile('acctEnabled', c)} disabled={selectedProfile.isTemplate} />
+                                    <Label htmlFor="acct-enabled">Accounting</Label>
+                                </div>
+                            </CardContent>
+                        </Card>
+                         <Tabs defaultValue="check">
+                            <TabsList>
+                                <TabsTrigger value="check">Check Attributes</TabsTrigger>
+                                <TabsTrigger value="reply">Reply Attributes</TabsTrigger>
+                                <TabsTrigger value="vendor">Vendor-Specific</TabsTrigger>
+                            </TabsList>
+                            <TabsContent value="check">
+                                <AttributeTable 
+                                    attributes={selectedProfile.checkAttributes} 
+                                    onAdd={() => addAttribute('checkAttributes')}
+                                    onRemove={(id) => removeAttribute('checkAttributes', id)}
+                                    onChange={(id, f, v) => handleAttributeChange('checkAttributes', id, f, v)}
+                                    isTemplate={selectedProfile.isTemplate}
+                                />
+                            </TabsContent>
+                            <TabsContent value="reply">
+                                <AttributeTable 
+                                    attributes={selectedProfile.replyAttributes}
+                                    onAdd={() => addAttribute('replyAttributes')}
+                                    onRemove={(id) => removeAttribute('replyAttributes', id)}
+                                    onChange={(id, f, v) => handleAttributeChange('replyAttributes', id, f, v)}
+                                    isTemplate={selectedProfile.isTemplate}
+                                />
+                            </TabsContent>
+                             <TabsContent value="vendor">
+                                <AttributeTable 
+                                    attributes={selectedProfile.vendorAttributes}
+                                    onAdd={() => addAttribute('vendorAttributes')}
+                                    onRemove={(id) => removeAttribute('vendorAttributes', id)}
+                                    onChange={(id, f, v) => handleAttributeChange('vendorAttributes', id, f, v)}
+                                    isTemplate={selectedProfile.isTemplate}
+                                />
+                            </TabsContent>
+                        </Tabs>
+                    </CardContent>
+                </Card>
+            </main>
+        </div>
+    );
+}
+
+function AttributeTable({ attributes, onAdd, onRemove, onChange, isTemplate }: { attributes: Attribute[], onAdd: () => void, onRemove: (id: string) => void, onChange: (id: string, field: keyof Attribute, value: string) => void, isTemplate?: boolean }) {
+    const operators = ['==', '!=', ':=', '+=', '>', '<'];
+    return (
+        <Card>
+            <CardContent className="pt-6">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Attribute Name</TableHead>
+                            <TableHead>Operator</TableHead>
+                            <TableHead>Value</TableHead>
+                            <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {attributes.map(attr => (
+                            <TableRow key={attr.id}>
+                                <TableCell><Input value={attr.name} onChange={(e) => onChange(attr.id, 'name', e.target.value)} disabled={isTemplate} /></TableCell>
+                                <TableCell>
+                                    <Select value={attr.op} onValueChange={(v) => onChange(attr.id, 'op', v)} disabled={isTemplate}>
+                                        <SelectTrigger><SelectValue/></SelectTrigger>
+                                        <SelectContent>
+                                            {operators.map(op => <SelectItem key={op} value={op}>{op}</SelectItem>)}
+                                        </SelectContent>
+                                    </Select>
+                                </TableCell>
+                                <TableCell><Input value={attr.value} onChange={(e) => onChange(attr.id, 'value', e.target.value)} disabled={isTemplate} /></TableCell>
+                                <TableCell className="text-right">
+                                    <Button variant="ghost" size="icon" onClick={() => onRemove(attr.id)} disabled={isTemplate}>
+                                        <Trash2 className="size-4 text-destructive" />
+                                    </Button>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+                <Button variant="outline" size="sm" className="mt-4" onClick={onAdd} disabled={isTemplate}>
+                    <PlusCircle className="mr-2" /> Add Attribute
+                </Button>
+            </CardContent>
+        </Card>
+    );
+}
