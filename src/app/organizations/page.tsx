@@ -64,7 +64,7 @@ const sampleOrganizations: Organization[] = [
 ];
 
 const OrganizationRow = ({ org, level = 0 }: { org: Organization, level?: number }) => {
-    const [isOpen, setIsOpen] = useState(level < 1); // Open top-level by default
+    const [isOpen, setIsOpen] = useState(level < 1);
 
     return (
         <Collapsible asChild open={isOpen} onOpenChange={setIsOpen}>
@@ -92,8 +92,8 @@ const OrganizationRow = ({ org, level = 0 }: { org: Organization, level?: number
                                 <Button variant="ghost" size="icon"><MoreHorizontal /></Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent>
-                                <DropdownMenuItem><Pencil className="mr-2" /> Edit</DropdownMenuItem>
-                                <DropdownMenuItem className="text-destructive"><Trash2 className="mr-2" /> Delete</DropdownMenuItem>
+                                <DropdownMenuItem><Pencil className="mr-2 size-4" /> Edit</DropdownMenuItem>
+                                <DropdownMenuItem className="text-destructive"><Trash2 className="mr-2 size-4" /> Delete</DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
                     </TableCell>
@@ -123,7 +123,7 @@ export default function OrganizationsPage() {
                     </div>
                     <div className="flex w-full md:w-auto gap-2">
                         <div className="relative flex-1 md:flex-auto">
-                           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground size-4" />
                            <Input placeholder="Search organizations..." className="pl-10"/>
                         </div>
                         <Button variant="outline"><SlidersHorizontal className="mr-2" /> Filter</Button>
