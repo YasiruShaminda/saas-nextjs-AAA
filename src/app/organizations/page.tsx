@@ -68,47 +68,40 @@ const OrganizationRow = ({ org, level = 0 }: { org: Organization, level?: number
     const hasChildren = org.children && org.children.length > 0;
 
     return (
-        <Collapsible asChild open={isOpen} onOpenChange={setIsOpen}>
-            <TableBody>
-                <TableRow className="hover:bg-muted/50">
-                    <TableCell style={{ paddingLeft: `${level * 1.5 + 1}rem` }}>
-                        <div className="flex items-center gap-2">
-                            {hasChildren && (
-                                <CollapsibleTrigger asChild>
-                                    <Button variant="ghost" size="icon" className="h-6 w-6">
-                                        <ChevronRight className={cn("transition-transform duration-200", isOpen && "rotate-90")} />
-                                    </Button>
-                                </CollapsibleTrigger>
-                            )}
-                             <span className={cn("font-medium", !hasChildren && "ml-9")}>{org.name}</span>
-                        </div>
-                    </TableCell>
-                    <TableCell><Badge variant="outline">{org.type}</Badge></TableCell>
-                    <TableCell>{org.subscribers.toLocaleString()}</TableCell>
-                    <TableCell>{org.systems}</TableCell>
-                    <TableCell>{org.vendor}</TableCell>
-                    <TableCell className="text-right">
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon"><MoreHorizontal /></Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent>
-                                <DropdownMenuItem><Pencil className="mr-2 size-4" /> Edit</DropdownMenuItem>
-                                <DropdownMenuItem className="text-destructive"><Trash2 className="mr-2 size-4" /> Delete</DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                    </TableCell>
-                </TableRow>
-                
-                {hasChildren && isOpen && (
-                    <CollapsibleContent asChild>
-                         <Fragment>
-                             {org.children!.map(childOrg => <OrganizationRow key={childOrg.id} org={childOrg} level={level + 1} />)}
-                         </Fragment>
-                    </CollapsibleContent>
-                )}
-            </TableBody>
-        </Collapsible>
+        <Fragment>
+            <TableRow className="hover:bg-muted/50">
+                <TableCell style={{ paddingLeft: `${level * 1.5 + 1}rem` }}>
+                    <div className="flex items-center gap-2">
+                        {hasChildren && (
+                            <CollapsibleTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setIsOpen(!isOpen)}>
+                                    <ChevronRight className={cn("transition-transform duration-200", isOpen && "rotate-90")} />
+                                </Button>
+                            </CollapsibleTrigger>
+                        )}
+                         <span className={cn("font-medium", !hasChildren && "ml-9")}>{org.name}</span>
+                    </div>
+                </TableCell>
+                <TableCell><Badge variant="outline">{org.type}</Badge></TableCell>
+                <TableCell>{org.subscribers.toLocaleString()}</TableCell>
+                <TableCell>{org.systems}</TableCell>
+                <TableCell>{org.vendor}</TableCell>
+                <TableCell className="text-right">
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon"><MoreHorizontal /></Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                            <DropdownMenuItem><Pencil className="mr-2 size-4" /> Edit</DropdownMenuItem>
+                            <DropdownMenuItem className="text-destructive"><Trash2 className="mr-2 size-4" /> Delete</DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </TableCell>
+            </TableRow>
+            {hasChildren && isOpen && (
+                 org.children!.map(childOrg => <OrganizationRow key={childOrg.id} org={childOrg} level={level + 1} />)
+            )}
+        </Fragment>
     );
 };
 
@@ -145,11 +138,11 @@ export default function OrganizationsPage() {
                                 <TableHead className="text-right">Actions</TableHead>
                             </TableRow>
                         </TableHeader>
-                        
-                        {organizations.map(org => (
-                            <OrganizationRow key={org.id} org={org} />
-                        ))}
-                       
+                        <TableBody>
+                            {organizations.map(org => (
+                                <OrganizationRow key={org.id} org={org} />
+                            ))}
+                        </TableBody>
                     </Table>
                 </CardContent>
                 <CardFooter className="flex justify-between items-center pt-6">
