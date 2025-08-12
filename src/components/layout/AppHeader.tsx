@@ -17,7 +17,6 @@ const pageTitles: { [key: string]: string } = {
   '/': 'Dashboard',
   '/workflows': 'Workflow Designer',
   '/vendors': 'Vendor Profiles',
-  '/configuration': 'Configuration',
   '/quick-start': 'Quick Start',
   '/sessions': 'Active Sessions',
   '/subscribers': 'Subscribers',
