@@ -5,7 +5,7 @@ import { useState, useRef } from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Download, Trash2, Upload, FileWarning, Eye, EyeOff, PlusCircle, Search, MoreHorizontal, Pencil, SlidersHorizontal, ChevronRight, Package, Users2 } from 'lucide-react';
+import { Download, Trash2, Upload, Eye, EyeOff, PlusCircle, Search, MoreHorizontal, Pencil, SlidersHorizontal, Users2, Package, FolderKanban } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -17,21 +17,29 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 
 const sampleSubscribers = [
-    { id: 1, username: 'user_one', pass: 'pass123', fullname: 'User One', plan: 'Premium', group: 'Enterprise', status: 'Online' },
-    { id: 2, username: 'user_two', pass: 'secret', fullname: 'User Two', plan: 'Basic', group: 'FTTX', status: 'Offline' },
-    { id: 3, username: 'user_three', pass: 'qwerty', fullname: 'User Three', plan: 'Premium', group: 'Enterprise', status: 'Online' },
-    { id: 4, username: 'user_four', pass: 'password', fullname: 'User Four', plan: 'Family', group: 'Guest', status: 'Offline' },
+    { id: 1, username: 'user_one', pass: 'pass123', fullname: 'User One', product: 'Premium', group: 'Enterprise', status: 'Online' },
+    { id: 2, username: 'user_two', pass: 'secret', fullname: 'User Two', product: 'Basic', group: 'FTTX', status: 'Offline' },
+    { id: 3, username: 'user_three', pass: 'qwerty', fullname: 'User Three', product: 'Premium', group: 'Enterprise', status: 'Online' },
+    { id: 4, username: 'user_four', pass: 'password', fullname: 'User Four', product: 'Family', group: 'Guest', status: 'Offline' },
 ];
 
 const sampleProducts = [
     { id: 'prod_1', name: 'Basic', bandwidthUp: '5 Mbps', bandwidthDown: '25 Mbps', sessionLimit: '24h', subscribers: 1 },
     { id: 'prod_2', name: 'Premium', bandwidthUp: '50 Mbps', bandwidthDown: '250 Mbps', sessionLimit: '72h', subscribers: 2 },
     { id: 'prod_3', name: 'Family', bandwidthUp: '10 Mbps', bandwidthDown: '50 Mbps', sessionLimit: '48h', subscribers: 1 },
-]
+];
+
+const sampleGroups = [
+    { id: 'grp_1', name: 'Enterprise', description: 'Corporate users with full access', subscribers: 2},
+    { id: 'grp_2', name: 'FTTX', description: 'Fiber-to-the-home residential users', subscribers: 1},
+    { id: 'grp_3', name: 'Guest', description: 'Guest wifi users with limited access', subscribers: 1},
+];
+
 
 export default function SubscribersPage() {
     const [subscribers, setSubscribers] = useState(sampleSubscribers);
     const [products, setProducts] = useState(sampleProducts);
+    const [groups, setGroups] = useState(sampleGroups);
     const [showPassword, setShowPassword] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -60,12 +68,15 @@ export default function SubscribersPage() {
     return (
         <div className="mx-auto max-w-7xl space-y-8">
             <Tabs defaultValue="subscribers">
-                <TabsList className="grid w-full grid-cols-2 max-w-md">
+                <TabsList className="grid w-full grid-cols-3 max-w-lg">
                     <TabsTrigger value="subscribers">
                         <Users2 className="mr-2" /> Subscribers
                     </TabsTrigger>
                     <TabsTrigger value="products">
-                        <Package className="mr-2" /> Products & Groups
+                        <Package className="mr-2" /> Products
+                    </TabsTrigger>
+                    <TabsTrigger value="groups">
+                        <FolderKanban className="mr-2" /> Groups
                     </TabsTrigger>
                 </TabsList>
                 <TabsContent value="subscribers">
@@ -105,11 +116,20 @@ export default function SubscribersPage() {
                                                     <Input id="s-password" type="password" className="col-span-3" />
                                                 </div>
                                                 <div className="grid grid-cols-4 items-center gap-4">
-                                                    <Label htmlFor="s-product" className="text-right">Product/Plan</Label>
+                                                    <Label htmlFor="s-product" className="text-right">Product</Label>
                                                     <Select>
-                                                        <SelectTrigger className="col-span-3"><SelectValue placeholder="Select a plan" /></SelectTrigger>
+                                                        <SelectTrigger className="col-span-3"><SelectValue placeholder="Select a product" /></SelectTrigger>
                                                         <SelectContent>
                                                             {products.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                                                        </SelectContent>
+                                                    </Select>
+                                                </div>
+                                                <div className="grid grid-cols-4 items-center gap-4">
+                                                    <Label htmlFor="s-group" className="text-right">Group</Label>
+                                                    <Select>
+                                                        <SelectTrigger className="col-span-3"><SelectValue placeholder="Select a group" /></SelectTrigger>
+                                                        <SelectContent>
+                                                            {groups.map(g => <SelectItem key={g.id} value={g.id}>{g.name}</SelectItem>)}
                                                         </SelectContent>
                                                     </Select>
                                                 </div>
@@ -136,7 +156,7 @@ export default function SubscribersPage() {
                                             <TableHead>Username</TableHead>
                                             <TableHead>Password</TableHead>
                                             <TableHead>Full Name</TableHead>
-                                            <TableHead>Plan</TableHead>
+                                            <TableHead>Product</TableHead>
                                             <TableHead>Group</TableHead>
                                             <TableHead>Status</TableHead>
                                             <TableHead className="text-right">Actions</TableHead>
@@ -148,7 +168,7 @@ export default function SubscribersPage() {
                                                 <TableCell className="font-medium">{subscriber.username}</TableCell>
                                                 <TableCell>{showPassword ? subscriber.pass : '********'}</TableCell>
                                                 <TableCell>{subscriber.fullname}</TableCell>
-                                                <TableCell><Badge variant="outline">{subscriber.plan}</Badge></TableCell>
+                                                <TableCell><Badge variant="outline">{subscriber.product}</Badge></TableCell>
                                                 <TableCell>{subscriber.group}</TableCell>
                                                 <TableCell>
                                                     <Badge variant={subscriber.status === 'Online' ? 'default' : 'secondary'} className={subscriber.status === 'Online' ? "bg-green-600/20 text-green-300 border-green-500/30" : ""}>
@@ -217,8 +237,8 @@ export default function SubscribersPage() {
                         <CardHeader>
                             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                                 <div>
-                                    <CardTitle>Products & Groups</CardTitle>
-                                    <CardDescription>Manage subscriber plans and assignment groups.</CardDescription>
+                                    <CardTitle>Products</CardTitle>
+                                    <CardDescription>Manage subscriber plans and their associated RADIUS attributes.</CardDescription>
                                 </div>
                                 <Dialog>
                                     <DialogTrigger asChild>
@@ -290,8 +310,75 @@ export default function SubscribersPage() {
                         </CardContent>
                      </Card>
                 </TabsContent>
+                <TabsContent value="groups">
+                     <Card className="glass-card">
+                        <CardHeader>
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                                <div>
+                                    <CardTitle>Groups</CardTitle>
+                                    <CardDescription>Organize subscribers into groups for policy management.</CardDescription>
+                                </div>
+                                <Dialog>
+                                    <DialogTrigger asChild>
+                                        <Button><PlusCircle className="mr-2" /> Add Group</Button>
+                                    </DialogTrigger>
+                                    <DialogContent>
+                                        <DialogHeader>
+                                            <DialogTitle>Add New Group</DialogTitle>
+                                            <DialogDescription>Create a new group to organize subscribers.</DialogDescription>
+                                        </DialogHeader>
+                                        <div className="grid gap-4 py-4">
+                                            <div className="grid grid-cols-4 items-center gap-4">
+                                                <Label htmlFor="g-name" className="text-right">Name</Label>
+                                                <Input id="g-name" placeholder="e.g. Enterprise" className="col-span-3" />
+                                            </div>
+                                            <div className="grid grid-cols-4 items-center gap-4">
+                                                <Label htmlFor="g-desc" className="text-right">Description</Label>
+                                                <Input id="g-desc" placeholder="e.g. Corporate users" className="col-span-3" />
+                                            </div>
+                                        </div>
+                                        <DialogFooter>
+                                            <Button type="submit">Save Group</Button>
+                                        </DialogFooter>
+                                    </DialogContent>
+                                </Dialog>
+                            </div>
+                        </CardHeader>
+                        <CardContent className="p-0">
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Group Name</TableHead>
+                                        <TableHead>Description</TableHead>
+                                        <TableHead>Subscribers</TableHead>
+                                        <TableHead className="text-right">Actions</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {groups.map(group => (
+                                        <TableRow key={group.id}>
+                                            <TableCell className="font-medium">{group.name}</TableCell>
+                                            <TableCell>{group.description}</TableCell>
+                                            <TableCell>{group.subscribers}</TableCell>
+                                            <TableCell className="text-right">
+                                                 <DropdownMenu>
+                                                    <DropdownMenuTrigger asChild><Button variant="ghost" size="icon"><MoreHorizontal /></Button></DropdownMenuTrigger>
+                                                    <DropdownMenuContent>
+                                                        <DropdownMenuItem><Pencil className="mr-2" /> Edit</DropdownMenuItem>
+                                                        <DropdownMenuItem className="text-destructive"><Trash2 className="mr-2" /> Delete</DropdownMenuItem>
+                                                    </DropdownMenuContent>
+                                                </DropdownMenu>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </CardContent>
+                     </Card>
+                </TabsContent>
             </Tabs>
         </div>
     );
+}
 
     
