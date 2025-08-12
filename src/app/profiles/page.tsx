@@ -27,6 +27,7 @@ type Profile = {
     id: string;
     name: string;
     description: string;
+    workflow: string;
     isTemplate?: boolean;
     authEnabled: boolean;
     acctEnabled: boolean;
@@ -41,6 +42,7 @@ const initialProfiles: Profile[] = [
         id: 'tpl-wifi-hotspot',
         name: 'Wi-Fi Hotspot (Auth-Only)',
         description: 'Simple authentication for public Wi-Fi. No accounting.',
+        workflow: 'Guest-Wifi',
         isTemplate: true,
         authEnabled: true,
         acctEnabled: false,
@@ -53,6 +55,7 @@ const initialProfiles: Profile[] = [
         id: 'tpl-enterprise-aaa',
         name: 'Enterprise AAA',
         description: 'Full AAA profile for corporate networks with accounting.',
+        workflow: 'Default',
         isTemplate: true,
         authEnabled: true,
         acctEnabled: true,
@@ -70,6 +73,7 @@ const initialProfiles: Profile[] = [
 ];
 
 const operators = ['==', '!=', ':=', '+=', '>', '<'];
+const workflows = ['Default', 'Guest-Wifi', 'VPN-Users'];
 
 export default function ProfilesPage() {
     const [profiles, setProfiles] = useState<Profile[]>(initialProfiles);
@@ -100,6 +104,7 @@ export default function ProfilesPage() {
             id: newId,
             name: 'New Custom Profile',
             description: 'A new empty profile.',
+            workflow: 'Default',
             isTemplate: false,
             authEnabled: true,
             acctEnabled: false,
@@ -268,10 +273,25 @@ export default function ProfilesPage() {
                             <CardHeader>
                                 <CardTitle>Core Settings</CardTitle>
                             </CardHeader>
-                            <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-2">
                                     <Label htmlFor="profile-name">Profile Name</Label>
                                     <Input id="profile-name" value={selectedProfile.name} onChange={(e) => updateSelectedProfile('name', e.target.value)} disabled={selectedProfile.isTemplate} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="workflow">Workflow</Label>
+                                    <Select 
+                                        value={selectedProfile.workflow} 
+                                        onValueChange={(value) => updateSelectedProfile('workflow', value)}
+                                        disabled={selectedProfile.isTemplate}
+                                    >
+                                        <SelectTrigger id="workflow">
+                                            <SelectValue placeholder="Select a workflow" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {workflows.map(wf => <SelectItem key={wf} value={wf}>{wf}</SelectItem>)}
+                                        </SelectContent>
+                                    </Select>
                                 </div>
                                 <div className="flex items-center space-x-2 pt-6">
                                     <Switch id="auth-enabled" checked={selectedProfile.authEnabled} onCheckedChange={(c) => updateSelectedProfile('authEnabled', c)} disabled={selectedProfile.isTemplate} />
@@ -285,8 +305,8 @@ export default function ProfilesPage() {
                         </Card>
                          <Tabs defaultValue="check">
                             <TabsList>
-                                <TabsTrigger value="check">Check Attributes</TabsTrigger>
-                                <TabsTrigger value="reply">Reply Attributes</TabsTrigger>
+                                <TabsTrigger value="check" disabled={!selectedProfile.authEnabled && !selectedProfile.isTemplate}>Check Attributes</TabsTrigger>
+                                <TabsTrigger value="reply" disabled={!selectedProfile.authEnabled && !selectedProfile.isTemplate}>Reply Attributes</TabsTrigger>
                                 <TabsTrigger value="accounting">Accounting Attributes</TabsTrigger>
                                 <TabsTrigger value="vendor">Vendor-Specific</TabsTrigger>
                             </TabsList>
