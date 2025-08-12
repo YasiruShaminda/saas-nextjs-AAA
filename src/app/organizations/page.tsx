@@ -65,21 +65,22 @@ const sampleOrganizations: Organization[] = [
 
 const OrganizationRow = ({ org, level = 0 }: { org: Organization, level?: number }) => {
     const [isOpen, setIsOpen] = useState(level < 1);
+    const hasChildren = org.children && org.children.length > 0;
 
     return (
-        <Collapsible asChild open={isOpen} onOpenChange={setIsOpen}>
-            <Fragment>
+        <Fragment>
+            <Collapsible asChild open={isOpen} onOpenChange={setIsOpen}>
                 <TableRow className="hover:bg-muted/50">
                     <TableCell style={{ paddingLeft: `${level * 1.5 + 1}rem` }}>
                         <div className="flex items-center gap-2">
-                            {org.children && org.children.length > 0 && (
+                            {hasChildren && (
                                 <CollapsibleTrigger asChild>
                                     <Button variant="ghost" size="icon" className="h-6 w-6">
                                         <ChevronRight className={cn("transition-transform duration-200", isOpen && "rotate-90")} />
                                     </Button>
                                 </CollapsibleTrigger>
                             )}
-                            <span className="font-medium">{org.name}</span>
+                             <span className={cn("font-medium", !hasChildren && "ml-9")}>{org.name}</span>
                         </div>
                     </TableCell>
                     <TableCell><Badge variant="outline">{org.type}</Badge></TableCell>
@@ -98,15 +99,15 @@ const OrganizationRow = ({ org, level = 0 }: { org: Organization, level?: number
                         </DropdownMenu>
                     </TableCell>
                 </TableRow>
-                {org.children && org.children.length > 0 && (
-                     <CollapsibleContent asChild>
-                        <TableBody>
-                            {org.children.map(childOrg => <OrganizationRow key={childOrg.id} org={childOrg} level={level + 1} />)}
-                        </TableBody>
-                    </CollapsibleContent>
-                )}
-            </Fragment>
-        </Collapsible>
+            </Collapsible>
+            {hasChildren && (
+                 <CollapsibleContent asChild>
+                    <Fragment>
+                        {isOpen && org.children!.map(childOrg => <OrganizationRow key={childOrg.id} org={childOrg} level={level + 1} />)}
+                    </Fragment>
+                </CollapsibleContent>
+            )}
+        </Fragment>
     );
 };
 
