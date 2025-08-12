@@ -65,7 +65,7 @@ const operators = ['==', '!=', ':=', '+=', '>', '<'];
 
 export default function ProfilesPage() {
     const [profiles, setProfiles] = useState<Profile[]>(initialProfiles);
-    const [selectedProfile, setSelectedProfile] = useState<Profile>(profiles[0]);
+    const [selectedProfile, setSelectedProfile] = useState<Profile>(initialProfiles[0]);
 
     const handleSelectProfile = (profileId: string) => {
         const profile = profiles.find(p => p.id === profileId);
@@ -81,6 +81,23 @@ export default function ProfilesPage() {
             id: newId,
             name: `${selectedProfile.name} (Copy)`,
             isTemplate: false,
+        };
+        setProfiles(prev => [...prev, newProfile]);
+        setSelectedProfile(newProfile);
+    };
+
+    const addNewProfile = () => {
+        const newId = `custom-${Date.now()}`;
+        const newProfile: Profile = {
+            id: newId,
+            name: 'New Custom Profile',
+            description: 'A new empty profile.',
+            isTemplate: false,
+            authEnabled: true,
+            acctEnabled: false,
+            checkAttributes: [],
+            replyAttributes: [],
+            vendorAttributes: [],
         };
         setProfiles(prev => [...prev, newProfile]);
         setSelectedProfile(newProfile);
@@ -121,31 +138,19 @@ export default function ProfilesPage() {
             <aside>
                 <Card className="glass-card sticky top-24">
                     <CardHeader>
-                        <CardTitle>Profile Templates</CardTitle>
-                        <CardDescription>Select a base to view or duplicate.</CardDescription>
+                        <CardTitle>Profiles</CardTitle>
+                        <CardDescription>Manage and create new profiles.</CardDescription>
                     </CardHeader>
                     <CardContent className="p-2">
                         <ScrollArea className="h-[60vh]">
                             <div className="p-2 space-y-4">
                                 <div>
-                                    <h3 className="mb-2 text-sm font-semibold text-muted-foreground">Scenarios</h3>
-                                    <div className="space-y-1">
-                                        {profiles.filter(p => p.isTemplate).map(profile => (
-                                            <Button
-                                                key={profile.id}
-                                                variant={selectedProfile.id === profile.id ? 'secondary' : 'ghost'}
-                                                className="w-full justify-start"
-                                                onClick={() => handleSelectProfile(profile.id)}
-                                            >
-                                                {profile.name.includes('Wi-Fi') ? <Wifi className="mr-2" /> : <Building className="mr-2" />}
-                                                {profile.name}
-                                            </Button>
-                                        ))}
+                                    <div className="flex justify-between items-center mb-2">
+                                        <h3 className="text-sm font-semibold text-muted-foreground">My Profiles</h3>
+                                        <Button variant="ghost" size="sm" onClick={addNewProfile}>
+                                            <PlusCircle className="mr-2" /> Add
+                                        </Button>
                                     </div>
-                                </div>
-                                <Separator />
-                                <div>
-                                    <h3 className="mb-2 text-sm font-semibold text-muted-foreground">My Profiles</h3>
                                     <div className="space-y-1">
                                          {profiles.filter(p => !p.isTemplate).map(profile => (
                                             <Button
@@ -155,6 +160,23 @@ export default function ProfilesPage() {
                                                 onClick={() => handleSelectProfile(profile.id)}
                                             >
                                                 <FileText className="mr-2" />
+                                                {profile.name}
+                                            </Button>
+                                        ))}
+                                    </div>
+                                </div>
+                                <Separator />
+                                 <div>
+                                    <h3 className="mb-2 text-sm font-semibold text-muted-foreground">Profile Templates</h3>
+                                    <div className="space-y-1">
+                                        {profiles.filter(p => p.isTemplate).map(profile => (
+                                            <Button
+                                                key={profile.id}
+                                                variant={selectedProfile.id === profile.id ? 'secondary' : 'ghost'}
+                                                className="w-full justify-start"
+                                                onClick={() => handleSelectProfile(profile.id)}
+                                            >
+                                                {profile.name.includes('Wi-Fi') ? <Wifi className="mr-2" /> : <Building className="mr-2" />}
                                                 {profile.name}
                                             </Button>
                                         ))}
