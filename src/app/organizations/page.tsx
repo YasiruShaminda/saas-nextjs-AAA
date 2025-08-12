@@ -68,8 +68,8 @@ const OrganizationRow = ({ org, level = 0 }: { org: Organization, level?: number
     const hasChildren = org.children && org.children.length > 0;
 
     return (
-        <Fragment>
-            <Collapsible asChild open={isOpen} onOpenChange={setIsOpen}>
+        <Collapsible asChild open={isOpen} onOpenChange={setIsOpen}>
+            <>
                 <TableRow className="hover:bg-muted/50">
                     <TableCell style={{ paddingLeft: `${level * 1.5 + 1}rem` }}>
                         <div className="flex items-center gap-2">
@@ -99,17 +99,19 @@ const OrganizationRow = ({ org, level = 0 }: { org: Organization, level?: number
                         </DropdownMenu>
                     </TableCell>
                 </TableRow>
-            </Collapsible>
-            {hasChildren && (
-                 <CollapsibleContent asChild>
-                    <Fragment>
-                        {isOpen && org.children!.map(childOrg => <OrganizationRow key={childOrg.id} org={childOrg} level={level + 1} />)}
-                    </Fragment>
-                </CollapsibleContent>
-            )}
-        </Fragment>
+                
+                {hasChildren && (
+                    <CollapsibleContent asChild>
+                        <Fragment>
+                            {isOpen && org.children!.map(childOrg => <OrganizationRow key={childOrg.id} org={childOrg} level={level + 1} />)}
+                        </Fragment>
+                    </CollapsibleContent>
+                )}
+            </>
+        </Collapsible>
     );
 };
+
 
 export default function OrganizationsPage() {
     const [organizations, setOrganizations] = useState(sampleOrganizations);
