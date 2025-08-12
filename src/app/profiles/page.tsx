@@ -287,7 +287,7 @@ export default function ProfilesPage() {
                             <TabsList>
                                 <TabsTrigger value="check">Check Attributes</TabsTrigger>
                                 <TabsTrigger value="reply">Reply Attributes</TabsTrigger>
-                                <TabsTrigger value="accounting" disabled={!selectedProfile.acctEnabled && !selectedProfile.isTemplate}>Accounting Attributes</TabsTrigger>
+                                <TabsTrigger value="accounting">Accounting Attributes</TabsTrigger>
                                 <TabsTrigger value="vendor">Vendor-Specific</TabsTrigger>
                             </TabsList>
                             <TabsContent value="check">
