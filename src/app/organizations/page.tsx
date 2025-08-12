@@ -71,16 +71,18 @@ const OrganizationRow = ({ org, level = 0 }: { org: Organization, level?: number
         <Fragment>
             <TableRow className="hover:bg-muted/50">
                 <TableCell style={{ paddingLeft: `${level * 1.5 + 1}rem` }}>
-                    <div className="flex items-center gap-2">
-                        {hasChildren && (
-                            <CollapsibleTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setIsOpen(!isOpen)}>
-                                    <ChevronRight className={cn("transition-transform duration-200", isOpen && "rotate-90")} />
-                                </Button>
-                            </CollapsibleTrigger>
-                        )}
-                         <span className={cn("font-medium", !hasChildren && "ml-9")}>{org.name}</span>
-                    </div>
+                     <Collapsible asChild>
+                        <div className="flex items-center gap-2">
+                            {hasChildren && (
+                                <CollapsibleTrigger asChild>
+                                    <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setIsOpen(!isOpen)}>
+                                        <ChevronRight className={cn("transition-transform duration-200", isOpen && "rotate-90")} />
+                                    </Button>
+                                </CollapsibleTrigger>
+                            )}
+                             <span className={cn("font-medium", !hasChildren && "ml-9")}>{org.name}</span>
+                        </div>
+                     </Collapsible>
                 </TableCell>
                 <TableCell><Badge variant="outline">{org.type}</Badge></TableCell>
                 <TableCell>{org.subscribers.toLocaleString()}</TableCell>
@@ -98,9 +100,7 @@ const OrganizationRow = ({ org, level = 0 }: { org: Organization, level?: number
                     </DropdownMenu>
                 </TableCell>
             </TableRow>
-            {hasChildren && isOpen && (
-                 org.children!.map(childOrg => <OrganizationRow key={childOrg.id} org={childOrg} level={level + 1} />)
-            )}
+             {hasChildren && isOpen && org.children!.map(childOrg => <OrganizationRow key={childOrg.id} org={childOrg} level={level + 1} />)}
         </Fragment>
     );
 };
