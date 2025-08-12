@@ -24,6 +24,7 @@ const pageTitles: { [key: string]: string } = {
   '/database': 'Database Management',
   '/billing': 'Billing',
   '/testing': 'Workflow Tester',
+  '/organizations': 'Organizations',
 };
 
 export function AppHeader() {
