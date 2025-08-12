@@ -13,6 +13,8 @@ import { PlusCircle, Trash2, Copy, FileText, Wifi, Building, SlidersHorizontal, 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+
 
 type Attribute = {
     id: string;
@@ -103,6 +105,17 @@ export default function ProfilesPage() {
         setSelectedProfile(newProfile);
     };
 
+    const deleteProfile = (profileId: string) => {
+        setProfiles(prev => {
+            const newProfiles = prev.filter(p => p.id !== profileId);
+            if (selectedProfile.id === profileId) {
+                // If the deleted profile was selected, select the first one in the list or a default.
+                setSelectedProfile(newProfiles.length > 0 ? newProfiles[0] : initialProfiles[0]);
+            }
+            return newProfiles;
+        });
+    };
+
     const updateSelectedProfile = (field: keyof Profile, value: any) => {
         if (selectedProfile.isTemplate) return;
         setSelectedProfile(prev => ({...prev, [field]: value}));
@@ -153,15 +166,35 @@ export default function ProfilesPage() {
                                     </div>
                                     <div className="space-y-1">
                                          {profiles.filter(p => !p.isTemplate).map(profile => (
-                                            <Button
-                                                key={profile.id}
-                                                variant={selectedProfile.id === profile.id ? 'secondary' : 'ghost'}
-                                                className="w-full justify-start"
-                                                onClick={() => handleSelectProfile(profile.id)}
-                                            >
-                                                <FileText className="mr-2" />
-                                                {profile.name}
-                                            </Button>
+                                            <div key={profile.id} className="flex items-center group">
+                                                <Button
+                                                    variant={selectedProfile.id === profile.id ? 'secondary' : 'ghost'}
+                                                    className="w-full justify-start"
+                                                    onClick={() => handleSelectProfile(profile.id)}
+                                                >
+                                                    <FileText className="mr-2" />
+                                                    <span className="flex-1 truncate">{profile.name}</span>
+                                                </Button>
+                                                <AlertDialog>
+                                                    <AlertDialogTrigger asChild>
+                                                        <Button variant="ghost" size="icon" className="size-8 shrink-0 opacity-0 group-hover:opacity-100">
+                                                            <Trash2 className="size-4 text-destructive" />
+                                                        </Button>
+                                                    </AlertDialogTrigger>
+                                                    <AlertDialogContent>
+                                                        <AlertDialogHeader>
+                                                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                            <AlertDialogDescription>
+                                                                This action cannot be undone. This will permanently delete the profile "{profile.name}".
+                                                            </AlertDialogDescription>
+                                                        </AlertDialogHeader>
+                                                        <AlertDialogFooter>
+                                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                            <AlertDialogAction onClick={() => deleteProfile(profile.id)}>Delete</AlertDialogAction>
+                                                        </AlertDialogFooter>
+                                                    </AlertDialogContent>
+                                                </AlertDialog>
+                                            </div>
                                         ))}
                                     </div>
                                 </div>
@@ -197,7 +230,28 @@ export default function ProfilesPage() {
                             </div>
                             <div className="flex gap-2">
                                 {selectedProfile.isTemplate && <Button onClick={duplicateProfile}><Copy className="mr-2" /> Duplicate & Edit</Button>}
-                                {!selectedProfile.isTemplate && <Button onClick={saveProfile}>Save Profile</Button>}
+                                {!selectedProfile.isTemplate && (
+                                    <>
+                                        <AlertDialog>
+                                            <AlertDialogTrigger asChild>
+                                                <Button variant="destructive-outline"><Trash2 className="mr-2"/> Delete</Button>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                    <AlertDialogDescription>
+                                                        This action cannot be undone. This will permanently delete the profile "{selectedProfile.name}".
+                                                    </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                    <AlertDialogAction onClick={() => deleteProfile(selectedProfile.id)}>Delete</AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
+                                        <Button onClick={saveProfile}>Save Profile</Button>
+                                    </>
+                                )}
                             </div>
                         </div>
                         {selectedProfile.isTemplate && <p className="text-sm text-yellow-400 mt-2">This is a read-only template. Duplicate to make changes.</p>}
@@ -306,3 +360,5 @@ function AttributeTable({ attributes, onAdd, onRemove, onChange, isTemplate }: {
         </Card>
     );
 }
+
+    
