@@ -8,20 +8,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { PlusCircle, Trash2, Copy, FileText, Wifi, Building, SlidersHorizontal, Search } from 'lucide-react';
+import { PlusCircle, Trash2, Copy, FileText, Wifi, Building, X } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import { Badge } from '@/components/ui/badge';
 
-
-type Attribute = {
-    id: string;
-    name: string;
-    op: string;
-    value: string;
-};
 
 type Profile = {
     id: string;
@@ -31,10 +25,10 @@ type Profile = {
     isTemplate?: boolean;
     authEnabled: boolean;
     acctEnabled: boolean;
-    checkAttributes: Attribute[];
-    replyAttributes: Attribute[];
-    vendorAttributes: Attribute[];
-    accountingAttributes: Attribute[];
+    checkAttributes: string[];
+    replyAttributes: string[];
+    vendorAttributes: string[];
+    accountingAttributes: string[];
 };
 
 const initialProfiles: Profile[] = [
@@ -46,8 +40,8 @@ const initialProfiles: Profile[] = [
         isTemplate: true,
         authEnabled: true,
         acctEnabled: false,
-        checkAttributes: [{ id: 'a1', name: 'User-Password', op: '==', value: 'some_password' }],
-        replyAttributes: [{ id: 'r1', name: 'Session-Timeout', op: ':=', value: '3600' }],
+        checkAttributes: ['User-Name', 'User-Password'],
+        replyAttributes: ['Session-Timeout', 'Idle-Timeout'],
         vendorAttributes: [],
         accountingAttributes: [],
     },
@@ -59,21 +53,30 @@ const initialProfiles: Profile[] = [
         isTemplate: true,
         authEnabled: true,
         acctEnabled: true,
-        checkAttributes: [],
-        replyAttributes: [
-            { id: 'r2', name: 'Framed-IP-Address', op: ':=', value: '192.168.10.1' },
-            { id: 'r3', name: 'Class', op: ':=', value: 'enterprise-users' },
-        ],
-        vendorAttributes: [{ id: 'v1', name: 'Cisco-AVPair', op: ':=', value: 'ip:vlan=100' }],
-        accountingAttributes: [
-            { id: 'acct1', name: 'Acct-Input-Octets', op: ':=', value: '0' },
-            { id: 'acct2', name: 'Acct-Output-Octets', op: ':=', value: '0' },
-        ]
+        checkAttributes: ['User-Name', 'User-Password'],
+        replyAttributes: ['Framed-IP-Address', 'Class'],
+        vendorAttributes: ['Cisco-AVPair'],
+        accountingAttributes: ['Acct-Status-Type', 'Acct-Session-Id', 'Acct-Input-Octets', 'Acct-Output-Octets'],
     }
 ];
 
-const operators = ['==', '!=', ':=', '+=', '>', '<'];
 const workflows = ['Default', 'Guest-Wifi', 'VPN-Users'];
+
+const allRadiusAttributes = [
+    'User-Name', 'User-Password', 'CHAP-Password', 'NAS-IP-Address', 'NAS-Port', 
+    'Service-Type', 'Framed-Protocol', 'Framed-IP-Address', 'Framed-IP-Netmask',
+    'Framed-Routing', 'Filter-Id', 'Framed-MTU', 'Framed-Compression', 'Login-IP-Host',
+    'Login-Service', 'Login-TCP-Port', 'Reply-Message', 'Callback-Number', 'Callback-Id',
+    'Framed-Route', 'Framed-Pool', 'Class', 'Session-Timeout', 'Idle-Timeout', 
+    'Termination-Action', 'Called-Station-Id', 'Calling-Station-Id', 'NAS-Identifier',
+    'Proxy-State', 'Acct-Status-Type', 'Acct-Delay-Time', 'Acct-Input-Octets',
+    'Acct-Output-Octets', 'Acct-Session-Id', 'Acct-Authentic', 'Acct-Session-Time',
+    'Acct-Input-Packets', 'Acct-Output-Packets', 'Acct-Terminate-Cause', 'Acct-Multi-Session-Id',
+    'Acct-Link-Count', 'Cisco-AVPair', 'Ruckus-Wlan-ID', 'Actiontec-VLAN-ID'
+];
+
+type AttributeType = 'checkAttributes' | 'replyAttributes' | 'vendorAttributes' | 'accountingAttributes';
+
 
 export default function ProfilesPage() {
     const [profiles, setProfiles] = useState<Profile[]>(initialProfiles);
@@ -121,7 +124,6 @@ export default function ProfilesPage() {
         setProfiles(prev => {
             const newProfiles = prev.filter(p => p.id !== profileId);
             if (selectedProfile.id === profileId) {
-                // If the deleted profile was selected, select the first one in the list or a default.
                 setSelectedProfile(newProfiles.length > 0 ? newProfiles[0] : initialProfiles[0]);
             }
             return newProfiles;
@@ -133,23 +135,18 @@ export default function ProfilesPage() {
         setSelectedProfile(prev => ({...prev, [field]: value}));
     };
     
-    const addAttribute = (type: 'checkAttributes' | 'replyAttributes' | 'vendorAttributes' | 'accountingAttributes') => {
+    const handleAttributeToggle = (type: AttributeType, attribute: string) => {
         if (selectedProfile.isTemplate) return;
-        const newAttr: Attribute = { id: `attr-${Date.now()}`, name: '', op: ':=', value: '' };
-        updateSelectedProfile(type, [...selectedProfile[type], newAttr]);
-    };
-    
-    const removeAttribute = (type: 'checkAttributes' | 'replyAttributes' | 'vendorAttributes' | 'accountingAttributes', attrId: string) => {
-        if (selectedProfile.isTemplate) return;
-        updateSelectedProfile(type, selectedProfile[type].filter(a => a.id !== attrId));
+        const currentAttributes = selectedProfile[type];
+        const newAttributes = currentAttributes.includes(attribute)
+            ? currentAttributes.filter(a => a !== attribute)
+            : [...currentAttributes, attribute];
+        updateSelectedProfile(type, newAttributes);
     };
 
-    const handleAttributeChange = (type: 'checkAttributes' | 'replyAttributes' | 'vendorAttributes' | 'accountingAttributes', attrId: string, field: keyof Attribute, value: string) => {
+    const removeAttribute = (type: AttributeType, attribute: string) => {
         if (selectedProfile.isTemplate) return;
-        const updatedAttrs = selectedProfile[type].map(attr => 
-            attr.id === attrId ? { ...attr, [field]: value } : attr
-        );
-        updateSelectedProfile(type, updatedAttrs);
+        updateSelectedProfile(type, selectedProfile[type].filter(a => a !== attribute));
     };
 
     const saveProfile = () => {
@@ -307,44 +304,44 @@ export default function ProfilesPage() {
                             <TabsList>
                                 <TabsTrigger value="check" disabled={!selectedProfile.authEnabled && !selectedProfile.isTemplate}>Check Attributes</TabsTrigger>
                                 <TabsTrigger value="reply" disabled={!selectedProfile.authEnabled && !selectedProfile.isTemplate}>Reply Attributes</TabsTrigger>
-                                <TabsTrigger value="accounting">Accounting Attributes</TabsTrigger>
+                                <TabsTrigger value="accounting" disabled={!selectedProfile.acctEnabled && !selectedProfile.isTemplate}>Accounting Attributes</TabsTrigger>
                                 <TabsTrigger value="vendor">Vendor-Specific</TabsTrigger>
                             </TabsList>
                             <TabsContent value="check">
-                                <AttributeTable 
+                                <AttributeEditor 
                                     attributes={selectedProfile.checkAttributes} 
-                                    onAdd={() => addAttribute('checkAttributes')}
-                                    onRemove={(id) => removeAttribute('checkAttributes', id)}
-                                    onChange={(id, f, v) => handleAttributeChange('checkAttributes', id, f, v)}
+                                    type="checkAttributes"
+                                    onToggle={handleAttributeToggle}
+                                    onRemove={removeAttribute}
                                     isTemplate={selectedProfile.isTemplate}
                                     isDisabled={!selectedProfile.authEnabled}
                                 />
                             </TabsContent>
                             <TabsContent value="reply">
-                                <AttributeTable 
+                                <AttributeEditor 
                                     attributes={selectedProfile.replyAttributes}
-                                    onAdd={() => addAttribute('replyAttributes')}
-                                    onRemove={(id) => removeAttribute('replyAttributes', id)}
-                                    onChange={(id, f, v) => handleAttributeChange('replyAttributes', id, f, v)}
+                                    type="replyAttributes"
+                                    onToggle={handleAttributeToggle}
+                                    onRemove={removeAttribute}
                                     isTemplate={selectedProfile.isTemplate}
                                     isDisabled={!selectedProfile.authEnabled}
                                 />
                             </TabsContent>
                              <TabsContent value="vendor">
-                                <AttributeTable 
+                                <AttributeEditor 
                                     attributes={selectedProfile.vendorAttributes}
-                                    onAdd={() => addAttribute('vendorAttributes')}
-                                    onRemove={(id) => removeAttribute('vendorAttributes', id)}
-                                    onChange={(id, f, v) => handleAttributeChange('vendorAttributes', id, f, v)}
+                                    type="vendorAttributes"
+                                    onToggle={handleAttributeToggle}
+                                    onRemove={removeAttribute}
                                     isTemplate={selectedProfile.isTemplate}
                                 />
                             </TabsContent>
                              <TabsContent value="accounting">
-                                <AttributeTable 
+                                <AttributeEditor 
                                     attributes={selectedProfile.accountingAttributes}
-                                    onAdd={() => addAttribute('accountingAttributes')}
-                                    onRemove={(id) => removeAttribute('accountingAttributes', id)}
-                                    onChange={(id, f, v) => handleAttributeChange('accountingAttributes', id, f, v)}
+                                    type="accountingAttributes"
+                                    onToggle={handleAttributeToggle}
+                                    onRemove={removeAttribute}
                                     isTemplate={selectedProfile.isTemplate}
                                     isDisabled={!selectedProfile.acctEnabled}
                                 />
@@ -357,50 +354,52 @@ export default function ProfilesPage() {
     );
 }
 
-function AttributeTable({ attributes, onAdd, onRemove, onChange, isTemplate, isDisabled }: { attributes: Attribute[], onAdd: () => void, onRemove: (id: string) => void, onChange: (id: string, field: keyof Attribute, value: string) => void, isTemplate?: boolean, isDisabled?: boolean }) {
-    const operators = ['==', '!=', ':=', '+=', '>', '<'];
+function AttributeEditor({ attributes, type, onToggle, onRemove, isTemplate, isDisabled }: { attributes: string[], type: AttributeType, onToggle: (type: AttributeType, attr: string) => void, onRemove: (type: AttributeType, attr: string) => void, isTemplate?: boolean, isDisabled?: boolean }) {
     const finalDisabled = isTemplate || isDisabled;
+
     return (
-        <Card>
+        <Card className={finalDisabled ? 'bg-muted/30' : ''}>
             <CardContent className="pt-6">
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Attribute Name</TableHead>
-                            <TableHead>Operator</TableHead>
-                            <TableHead>Value</TableHead>
-                            <TableHead className="text-right">Actions</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {attributes.map(attr => (
-                            <TableRow key={attr.id}>
-                                <TableCell><Input value={attr.name} onChange={(e) => onChange(attr.id, 'name', e.target.value)} disabled={finalDisabled} /></TableCell>
-                                <TableCell>
-                                    <Select value={attr.op} onValueChange={(v) => onChange(attr.id, 'op', v)} disabled={finalDisabled}>
-                                        <SelectTrigger><SelectValue/></SelectTrigger>
-                                        <SelectContent>
-                                            {operators.map(op => <SelectItem key={op} value={op}>{op}</SelectItem>)}
-                                        </SelectContent>
-                                    </Select>
-                                </TableCell>
-                                <TableCell><Input value={attr.value} onChange={(e) => onChange(attr.id, 'value', e.target.value)} disabled={finalDisabled} /></TableCell>
-                                <TableCell className="text-right">
-                                    <Button variant="ghost" size="icon" onClick={() => onRemove(attr.id)} disabled={finalDisabled}>
-                                        <Trash2 className="size-4 text-destructive" />
-                                    </Button>
-                                </TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-                <Button variant="outline" size="sm" className="mt-4" onClick={onAdd} disabled={finalDisabled}>
-                    <PlusCircle className="mr-2" /> Add Attribute
-                </Button>
+                <div className="flex justify-end mb-4">
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline" size="sm" disabled={finalDisabled}>
+                                <PlusCircle className="mr-2" /> Add Attributes
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent className="w-64" align="end">
+                            <DropdownMenuLabel>Select RADIUS Attributes</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            <ScrollArea className="h-72">
+                                {allRadiusAttributes.map(attr => (
+                                    <DropdownMenuCheckboxItem
+                                        key={attr}
+                                        checked={attributes.includes(attr)}
+                                        onSelect={(e) => e.preventDefault()}
+                                        onCheckedChange={() => onToggle(type, attr)}
+                                    >
+                                        {attr}
+                                    </DropdownMenuCheckboxItem>
+                                ))}
+                            </ScrollArea>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
+                <div className="min-h-[100px] rounded-md border p-4 space-y-2 space-x-2">
+                    {attributes.length > 0 ? attributes.map(attr => (
+                         <Badge key={attr} variant="secondary" className="text-base">
+                            {attr}
+                            <button onClick={() => onRemove(type, attr)} disabled={finalDisabled} className="ml-2 rounded-full hover:bg-muted-foreground/20 p-0.5">
+                                <X className="size-3" />
+                            </button>
+                        </Badge>
+                    )) : (
+                        <p className="text-sm text-muted-foreground">No attributes defined.</p>
+                    )}
+                </div>
             </CardContent>
         </Card>
     );
 }
-
 
     
