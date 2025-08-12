@@ -287,9 +287,7 @@ export default function ProfilesPage() {
                             <TabsList>
                                 <TabsTrigger value="check">Check Attributes</TabsTrigger>
                                 <TabsTrigger value="reply">Reply Attributes</TabsTrigger>
-                                {selectedProfile.acctEnabled && (
-                                    <TabsTrigger value="accounting">Accounting Attributes</TabsTrigger>
-                                )}
+                                <TabsTrigger value="accounting" disabled={!selectedProfile.acctEnabled && !selectedProfile.isTemplate}>Accounting Attributes</TabsTrigger>
                                 <TabsTrigger value="vendor">Vendor-Specific</TabsTrigger>
                             </TabsList>
                             <TabsContent value="check">
@@ -299,6 +297,7 @@ export default function ProfilesPage() {
                                     onRemove={(id) => removeAttribute('checkAttributes', id)}
                                     onChange={(id, f, v) => handleAttributeChange('checkAttributes', id, f, v)}
                                     isTemplate={selectedProfile.isTemplate}
+                                    isDisabled={!selectedProfile.authEnabled}
                                 />
                             </TabsContent>
                             <TabsContent value="reply">
@@ -308,6 +307,7 @@ export default function ProfilesPage() {
                                     onRemove={(id) => removeAttribute('replyAttributes', id)}
                                     onChange={(id, f, v) => handleAttributeChange('replyAttributes', id, f, v)}
                                     isTemplate={selectedProfile.isTemplate}
+                                    isDisabled={!selectedProfile.authEnabled}
                                 />
                             </TabsContent>
                              <TabsContent value="vendor">
@@ -326,6 +326,7 @@ export default function ProfilesPage() {
                                     onRemove={(id) => removeAttribute('accountingAttributes', id)}
                                     onChange={(id, f, v) => handleAttributeChange('accountingAttributes', id, f, v)}
                                     isTemplate={selectedProfile.isTemplate}
+                                    isDisabled={!selectedProfile.acctEnabled}
                                 />
                             </TabsContent>
                         </Tabs>
@@ -336,8 +337,9 @@ export default function ProfilesPage() {
     );
 }
 
-function AttributeTable({ attributes, onAdd, onRemove, onChange, isTemplate }: { attributes: Attribute[], onAdd: () => void, onRemove: (id: string) => void, onChange: (id: string, field: keyof Attribute, value: string) => void, isTemplate?: boolean }) {
+function AttributeTable({ attributes, onAdd, onRemove, onChange, isTemplate, isDisabled }: { attributes: Attribute[], onAdd: () => void, onRemove: (id: string) => void, onChange: (id: string, field: keyof Attribute, value: string) => void, isTemplate?: boolean, isDisabled?: boolean }) {
     const operators = ['==', '!=', ':=', '+=', '>', '<'];
+    const finalDisabled = isTemplate || isDisabled;
     return (
         <Card>
             <CardContent className="pt-6">
@@ -353,18 +355,18 @@ function AttributeTable({ attributes, onAdd, onRemove, onChange, isTemplate }: {
                     <TableBody>
                         {attributes.map(attr => (
                             <TableRow key={attr.id}>
-                                <TableCell><Input value={attr.name} onChange={(e) => onChange(attr.id, 'name', e.target.value)} disabled={isTemplate} /></TableCell>
+                                <TableCell><Input value={attr.name} onChange={(e) => onChange(attr.id, 'name', e.target.value)} disabled={finalDisabled} /></TableCell>
                                 <TableCell>
-                                    <Select value={attr.op} onValueChange={(v) => onChange(attr.id, 'op', v)} disabled={isTemplate}>
+                                    <Select value={attr.op} onValueChange={(v) => onChange(attr.id, 'op', v)} disabled={finalDisabled}>
                                         <SelectTrigger><SelectValue/></SelectTrigger>
                                         <SelectContent>
                                             {operators.map(op => <SelectItem key={op} value={op}>{op}</SelectItem>)}
                                         </SelectContent>
                                     </Select>
                                 </TableCell>
-                                <TableCell><Input value={attr.value} onChange={(e) => onChange(attr.id, 'value', e.target.value)} disabled={isTemplate} /></TableCell>
+                                <TableCell><Input value={attr.value} onChange={(e) => onChange(attr.id, 'value', e.target.value)} disabled={finalDisabled} /></TableCell>
                                 <TableCell className="text-right">
-                                    <Button variant="ghost" size="icon" onClick={() => onRemove(attr.id)} disabled={isTemplate}>
+                                    <Button variant="ghost" size="icon" onClick={() => onRemove(attr.id)} disabled={finalDisabled}>
                                         <Trash2 className="size-4 text-destructive" />
                                     </Button>
                                 </TableCell>
@@ -372,10 +374,13 @@ function AttributeTable({ attributes, onAdd, onRemove, onChange, isTemplate }: {
                         ))}
                     </TableBody>
                 </Table>
-                <Button variant="outline" size="sm" className="mt-4" onClick={onAdd} disabled={isTemplate}>
+                <Button variant="outline" size="sm" className="mt-4" onClick={onAdd} disabled={finalDisabled}>
                     <PlusCircle className="mr-2" /> Add Attribute
                 </Button>
             </CardContent>
         </Card>
     );
 }
+
+
+    
