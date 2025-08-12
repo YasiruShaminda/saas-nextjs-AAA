@@ -33,6 +33,7 @@ type Profile = {
     checkAttributes: Attribute[];
     replyAttributes: Attribute[];
     vendorAttributes: Attribute[];
+    accountingAttributes: Attribute[];
 };
 
 const initialProfiles: Profile[] = [
@@ -46,6 +47,7 @@ const initialProfiles: Profile[] = [
         checkAttributes: [{ id: 'a1', name: 'User-Password', op: '==', value: 'some_password' }],
         replyAttributes: [{ id: 'r1', name: 'Session-Timeout', op: ':=', value: '3600' }],
         vendorAttributes: [],
+        accountingAttributes: [],
     },
     {
         id: 'tpl-enterprise-aaa',
@@ -60,6 +62,10 @@ const initialProfiles: Profile[] = [
             { id: 'r3', name: 'Class', op: ':=', value: 'enterprise-users' },
         ],
         vendorAttributes: [{ id: 'v1', name: 'Cisco-AVPair', op: ':=', value: 'ip:vlan=100' }],
+        accountingAttributes: [
+            { id: 'acct1', name: 'Acct-Input-Octets', op: ':=', value: '0' },
+            { id: 'acct2', name: 'Acct-Output-Octets', op: ':=', value: '0' },
+        ]
     }
 ];
 
@@ -100,6 +106,7 @@ export default function ProfilesPage() {
             checkAttributes: [],
             replyAttributes: [],
             vendorAttributes: [],
+            accountingAttributes: [],
         };
         setProfiles(prev => [...prev, newProfile]);
         setSelectedProfile(newProfile);
@@ -121,18 +128,18 @@ export default function ProfilesPage() {
         setSelectedProfile(prev => ({...prev, [field]: value}));
     };
     
-    const addAttribute = (type: 'checkAttributes' | 'replyAttributes' | 'vendorAttributes') => {
+    const addAttribute = (type: 'checkAttributes' | 'replyAttributes' | 'vendorAttributes' | 'accountingAttributes') => {
         if (selectedProfile.isTemplate) return;
         const newAttr: Attribute = { id: `attr-${Date.now()}`, name: '', op: ':=', value: '' };
         updateSelectedProfile(type, [...selectedProfile[type], newAttr]);
     };
     
-    const removeAttribute = (type: 'checkAttributes' | 'replyAttributes' | 'vendorAttributes', attrId: string) => {
+    const removeAttribute = (type: 'checkAttributes' | 'replyAttributes' | 'vendorAttributes' | 'accountingAttributes', attrId: string) => {
         if (selectedProfile.isTemplate) return;
         updateSelectedProfile(type, selectedProfile[type].filter(a => a.id !== attrId));
     };
 
-    const handleAttributeChange = (type: 'checkAttributes' | 'replyAttributes' | 'vendorAttributes', attrId: string, field: keyof Attribute, value: string) => {
+    const handleAttributeChange = (type: 'checkAttributes' | 'replyAttributes' | 'vendorAttributes' | 'accountingAttributes', attrId: string, field: keyof Attribute, value: string) => {
         if (selectedProfile.isTemplate) return;
         const updatedAttrs = selectedProfile[type].map(attr => 
             attr.id === attrId ? { ...attr, [field]: value } : attr
@@ -280,6 +287,9 @@ export default function ProfilesPage() {
                             <TabsList>
                                 <TabsTrigger value="check">Check Attributes</TabsTrigger>
                                 <TabsTrigger value="reply">Reply Attributes</TabsTrigger>
+                                {selectedProfile.acctEnabled && (
+                                    <TabsTrigger value="accounting">Accounting Attributes</TabsTrigger>
+                                )}
                                 <TabsTrigger value="vendor">Vendor-Specific</TabsTrigger>
                             </TabsList>
                             <TabsContent value="check">
@@ -306,6 +316,15 @@ export default function ProfilesPage() {
                                     onAdd={() => addAttribute('vendorAttributes')}
                                     onRemove={(id) => removeAttribute('vendorAttributes', id)}
                                     onChange={(id, f, v) => handleAttributeChange('vendorAttributes', id, f, v)}
+                                    isTemplate={selectedProfile.isTemplate}
+                                />
+                            </TabsContent>
+                             <TabsContent value="accounting">
+                                <AttributeTable 
+                                    attributes={selectedProfile.accountingAttributes}
+                                    onAdd={() => addAttribute('accountingAttributes')}
+                                    onRemove={(id) => removeAttribute('accountingAttributes', id)}
+                                    onChange={(id, f, v) => handleAttributeChange('accountingAttributes', id, f, v)}
                                     isTemplate={selectedProfile.isTemplate}
                                 />
                             </TabsContent>
@@ -360,5 +379,3 @@ function AttributeTable({ attributes, onAdd, onRemove, onChange, isTemplate }: {
         </Card>
     );
 }
-
-    
