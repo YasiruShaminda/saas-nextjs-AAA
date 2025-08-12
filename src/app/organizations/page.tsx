@@ -68,7 +68,7 @@ const OrganizationRow = ({ org, level = 0 }: { org: Organization, level?: number
 
     return (
         <Collapsible asChild open={isOpen} onOpenChange={setIsOpen}>
-            <TableBody>
+            <>
                 <TableRow className="hover:bg-muted/50">
                     <TableCell style={{ paddingLeft: `${level * 1.5 + 1}rem` }}>
                         <div className="flex items-center gap-2">
@@ -105,7 +105,7 @@ const OrganizationRow = ({ org, level = 0 }: { org: Organization, level?: number
                         </Fragment>
                     </CollapsibleContent>
                 )}
-            </TableBody>
+            </>
         </Collapsible>
     );
 };
@@ -142,9 +142,11 @@ export default function OrganizationsPage() {
                                 <TableHead className="text-right">Actions</TableHead>
                             </TableRow>
                         </TableHeader>
-                        {organizations.map(org => (
-                            <OrganizationRow key={org.id} org={org} />
-                        ))}
+                        <TableBody>
+                            {organizations.map(org => (
+                                <OrganizationRow key={org.id} org={org} />
+                            ))}
+                        </TableBody>
                     </Table>
                 </CardContent>
                 <CardFooter className="flex justify-between items-center pt-6">
