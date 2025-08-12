@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { PlusCircle, MoreHorizontal, Pencil, Trash2, ChevronRight, Search, SlidersHorizontal } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 type Organization = {
     id: string;
@@ -157,4 +158,3 @@ export default function OrganizationsPage() {
         </div>
     );
 }
-
