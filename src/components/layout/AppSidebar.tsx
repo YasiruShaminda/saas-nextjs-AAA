@@ -48,6 +48,7 @@ const navItems = [
   { href: '/testing', label: 'Testing', icon: FlaskConical },
   { href: '/vendors', label: 'Vendor Profiles', icon: BookUser },
   { href: '/billing', label: 'Billing', icon: CreditCard },
+  { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
 export function AppSidebar() {
