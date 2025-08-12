@@ -5,42 +5,48 @@ import { useState, useRef } from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Download, Trash2, Upload, FileWarning, Eye, EyeOff } from 'lucide-react';
+import { Download, Trash2, Upload, FileWarning, Eye, EyeOff, PlusCircle, Search, MoreHorizontal, Pencil, SlidersHorizontal, ChevronRight, Package, Users2 } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
 
 const sampleSubscribers = [
-    { id: 1, username: 'user_one', pass: 'pass123', fullname: 'User One', plan: 'Premium' },
-    { id: 2, username: 'user_two', pass: 'secret', fullname: 'User Two', plan: 'Basic' },
-    { id: 3, username: 'user_three', pass: 'qwerty', fullname: 'User Three', plan: 'Premium' },
-    { id: 4, username: 'user_four', pass: 'password', fullname: 'User Four', plan: 'Family' },
+    { id: 1, username: 'user_one', pass: 'pass123', fullname: 'User One', plan: 'Premium', group: 'Enterprise', status: 'Online' },
+    { id: 2, username: 'user_two', pass: 'secret', fullname: 'User Two', plan: 'Basic', group: 'FTTX', status: 'Offline' },
+    { id: 3, username: 'user_three', pass: 'qwerty', fullname: 'User Three', plan: 'Premium', group: 'Enterprise', status: 'Online' },
+    { id: 4, username: 'user_four', pass: 'password', fullname: 'User Four', plan: 'Family', group: 'Guest', status: 'Offline' },
 ];
 
-const columnMapping = {
-    username: 'username',
-    password: 'pass'
-}
+const sampleProducts = [
+    { id: 'prod_1', name: 'Basic', bandwidthUp: '5 Mbps', bandwidthDown: '25 Mbps', sessionLimit: '24h', subscribers: 1 },
+    { id: 'prod_2', name: 'Premium', bandwidthUp: '50 Mbps', bandwidthDown: '250 Mbps', sessionLimit: '72h', subscribers: 2 },
+    { id: 'prod_3', name: 'Family', bandwidthUp: '10 Mbps', bandwidthDown: '50 Mbps', sessionLimit: '48h', subscribers: 1 },
+]
 
 export default function SubscribersPage() {
     const [subscribers, setSubscribers] = useState(sampleSubscribers);
+    const [products, setProducts] = useState(sampleProducts);
     const [showPassword, setShowPassword] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const handleFileSelect = (file: File) => {
-        // This is a placeholder for the re-upload logic.
-        // In a real implementation, you would parse the CSV and update the state.
         console.log("New file selected:", file.name);
         alert(`File "${file.name}" ready for upload. Data will be replaced upon confirmation.`);
     };
 
     const handleDeleteAndReupload = () => {
-        // This would trigger the file input after confirmation.
         fileInputRef.current?.click();
     };
 
     const downloadCsv = () => {
-        const headers = Object.keys(subscribers[0]);
-        const csvContent = "data:text/csv;charset=utf-8," 
+        const headers = Object.keys(subscribers[0]).filter(h => h !== 'pass');
+        const csvContent = "data:text/csv;charset=utf-8,"
             + [headers.join(","), ...subscribers.map(row => headers.map(h => (row as any)[h]).join(","))].join("\n");
         const encodedUri = encodeURI(csvContent);
         const link = document.createElement("a");
@@ -52,101 +58,240 @@ export default function SubscribersPage() {
     };
 
     return (
-        <div className="mx-auto max-w-5xl space-y-8">
-            <Card className="glass-card">
-                <CardHeader>
-                    <CardTitle>Subscriber Management</CardTitle>
-                    <CardDescription>View, manage, and update your user data.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-lg border p-4 bg-muted/20">
-                        <div>
-                            <p className="text-sm font-medium text-muted-foreground">Username Column</p>
-                            <p className="text-lg font-semibold">{columnMapping.username}</p>
-                        </div>
-                        <div>
-                            <p className="text-sm font-medium text-muted-foreground">Password Column</p>
-                            <p className="text-lg font-semibold">{columnMapping.password}</p>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div className="flex justify-between items-center mb-4">
-                            <h3 className="text-lg font-semibold">Subscriber Data Preview</h3>
-                             <Button variant="ghost" size="sm" onClick={() => setShowPassword(!showPassword)}>
-                                {showPassword ? <EyeOff className="mr-2" /> : <Eye className="mr-2" />}
-                                {showPassword ? 'Hide' : 'Show'} Passwords
-                            </Button>
-                        </div>
-                        <div className="overflow-x-auto rounded-lg border">
+        <div className="mx-auto max-w-7xl space-y-8">
+            <Tabs defaultValue="subscribers">
+                <TabsList className="grid w-full grid-cols-2 max-w-md">
+                    <TabsTrigger value="subscribers">
+                        <Users2 className="mr-2" /> Subscribers
+                    </TabsTrigger>
+                    <TabsTrigger value="products">
+                        <Package className="mr-2" /> Products & Groups
+                    </TabsTrigger>
+                </TabsList>
+                <TabsContent value="subscribers">
+                    <Card className="glass-card">
+                        <CardHeader>
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                                <div>
+                                    <CardTitle>Subscriber Management</CardTitle>
+                                    <CardDescription>View, manage, and import your user data.</CardDescription>
+                                </div>
+                                <div className="flex w-full sm:w-auto gap-2">
+                                     <div className="relative flex-1 sm:flex-auto">
+                                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground size-4" />
+                                       <Input placeholder="Search subscribers..." className="pl-10"/>
+                                    </div>
+                                    <Button variant="outline"><SlidersHorizontal className="mr-2" /> Filter</Button>
+                                    <Dialog>
+                                        <DialogTrigger asChild>
+                                            <Button><PlusCircle className="mr-2" /> Add Subscriber</Button>
+                                        </DialogTrigger>
+                                        <DialogContent>
+                                            <DialogHeader>
+                                                <DialogTitle>Add New Subscriber</DialogTitle>
+                                                <DialogDescription>Enter the details for the new subscriber.</DialogDescription>
+                                            </DialogHeader>
+                                            <div className="grid gap-4 py-4">
+                                                <div className="grid grid-cols-4 items-center gap-4">
+                                                    <Label htmlFor="s-username" className="text-right">Username</Label>
+                                                    <Input id="s-username" className="col-span-3" />
+                                                </div>
+                                                <div className="grid grid-cols-4 items-center gap-4">
+                                                    <Label htmlFor="s-fullname" className="text-right">Full Name</Label>
+                                                    <Input id="s-fullname" className="col-span-3" />
+                                                </div>
+                                                <div className="grid grid-cols-4 items-center gap-4">
+                                                    <Label htmlFor="s-password" className="text-right">Password</Label>
+                                                    <Input id="s-password" type="password" className="col-span-3" />
+                                                </div>
+                                                <div className="grid grid-cols-4 items-center gap-4">
+                                                    <Label htmlFor="s-product" className="text-right">Product/Plan</Label>
+                                                    <Select>
+                                                        <SelectTrigger className="col-span-3"><SelectValue placeholder="Select a plan" /></SelectTrigger>
+                                                        <SelectContent>
+                                                            {products.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                                                        </SelectContent>
+                                                    </Select>
+                                                </div>
+                                            </div>
+                                            <DialogFooter>
+                                                <Button type="submit">Save Subscriber</Button>
+                                            </DialogFooter>
+                                        </DialogContent>
+                                    </Dialog>
+                                </div>
+                            </div>
+                        </CardHeader>
+                        <CardContent className="p-0">
+                             <div className="flex justify-end items-center mb-2 px-4">
+                                 <Button variant="ghost" size="sm" onClick={() => setShowPassword(!showPassword)}>
+                                    {showPassword ? <EyeOff className="mr-2" /> : <Eye className="mr-2" />}
+                                    {showPassword ? 'Hide' : 'Show'} Passwords
+                                </Button>
+                            </div>
+                            <div className="overflow-x-auto rounded-t-lg border-t">
+                                <Table>
+                                    <TableHeader>
+                                        <TableRow>
+                                            <TableHead>Username</TableHead>
+                                            <TableHead>Password</TableHead>
+                                            <TableHead>Full Name</TableHead>
+                                            <TableHead>Plan</TableHead>
+                                            <TableHead>Group</TableHead>
+                                            <TableHead>Status</TableHead>
+                                            <TableHead className="text-right">Actions</TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {subscribers.map((subscriber) => (
+                                            <TableRow key={subscriber.id}>
+                                                <TableCell className="font-medium">{subscriber.username}</TableCell>
+                                                <TableCell>{showPassword ? subscriber.pass : '********'}</TableCell>
+                                                <TableCell>{subscriber.fullname}</TableCell>
+                                                <TableCell><Badge variant="outline">{subscriber.plan}</Badge></TableCell>
+                                                <TableCell>{subscriber.group}</TableCell>
+                                                <TableCell>
+                                                    <Badge variant={subscriber.status === 'Online' ? 'default' : 'secondary'} className={subscriber.status === 'Online' ? "bg-green-600/20 text-green-300 border-green-500/30" : ""}>
+                                                        {subscriber.status}
+                                                    </Badge>
+                                                </TableCell>
+                                                <TableCell className="text-right">
+                                                    <DropdownMenu>
+                                                        <DropdownMenuTrigger asChild><Button variant="ghost" size="icon"><MoreHorizontal /></Button></DropdownMenuTrigger>
+                                                        <DropdownMenuContent>
+                                                            <DropdownMenuItem><Pencil className="mr-2" /> Edit</DropdownMenuItem>
+                                                            <DropdownMenuItem className="text-destructive"><Trash2 className="mr-2" /> Delete</DropdownMenuItem>
+                                                        </DropdownMenuContent>
+                                                    </DropdownMenu>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                            </div>
+                        </CardContent>
+                        <CardFooter className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-6">
+                            <p className="text-sm text-muted-foreground text-center sm:text-left">
+                                A total of {subscribers.length} subscribers are in the system.
+                            </p>
+                            <div className="flex gap-2">
+                                <Button variant="outline" onClick={downloadCsv}>
+                                    <Download className="mr-2" />
+                                    Download CSV
+                                </Button>
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button variant="secondary">
+                                            <Upload className="mr-2" />
+                                            Bulk Upload
+                                        </Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                            <AlertDialogTitle>Bulk Upload / Replace Data</AlertDialogTitle>
+                                            <AlertDialogDescription>
+                                                This will permanently delete all current subscriber data and replace it with the data from your new CSV file. You can download the current data first as a backup.
+                                            </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                            <AlertDialogAction onClick={handleDeleteAndReupload}>
+                                                Delete and Re-upload
+                                            </AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                                <Input
+                                    ref={fileInputRef}
+                                    type="file"
+                                    className="hidden"
+                                    accept=".csv"
+                                    onChange={(e) => { if (e.target.files?.[0]) handleFileSelect(e.target.files[0]) }}
+                                />
+                            </div>
+                        </CardFooter>
+                    </Card>
+                </TabsContent>
+                <TabsContent value="products">
+                     <Card className="glass-card">
+                        <CardHeader>
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                                <div>
+                                    <CardTitle>Products & Groups</CardTitle>
+                                    <CardDescription>Manage subscriber plans and assignment groups.</CardDescription>
+                                </div>
+                                <Dialog>
+                                    <DialogTrigger asChild>
+                                        <Button><PlusCircle className="mr-2" /> Add Product</Button>
+                                    </DialogTrigger>
+                                    <DialogContent>
+                                        <DialogHeader>
+                                            <DialogTitle>Add New Product</DialogTitle>
+                                            <DialogDescription>Define a new subscriber plan or product.</DialogDescription>
+                                        </DialogHeader>
+                                        <div className="grid gap-4 py-4">
+                                            <div className="grid grid-cols-4 items-center gap-4">
+                                                <Label htmlFor="p-name" className="text-right">Name</Label>
+                                                <Input id="p-name" placeholder="e.g. Premium" className="col-span-3" />
+                                            </div>
+                                            <div className="grid grid-cols-4 items-center gap-4">
+                                                <Label htmlFor="p-bw-up" className="text-right">Bandwidth Up</Label>
+                                                <Input id="p-bw-up" placeholder="e.g. 50 Mbps" className="col-span-3" />
+                                            </div>
+                                            <div className="grid grid-cols-4 items-center gap-4">
+                                                <Label htmlFor="p-bw-down" className="text-right">Bandwidth Down</Label>
+                                                <Input id="p-bw-down" placeholder="e.g. 250 Mbps" className="col-span-3" />
+                                            </div>
+                                            <div className="grid grid-cols-4 items-center gap-4">
+                                                <Label htmlFor="p-session" className="text-right">Session Limit</Label>
+                                                <Input id="p-session" placeholder="e.g. 72h" className="col-span-3" />
+                                            </div>
+                                        </div>
+                                        <DialogFooter>
+                                            <Button type="submit">Save Product</Button>
+                                        </DialogFooter>
+                                    </DialogContent>
+                                </Dialog>
+                            </div>
+                        </CardHeader>
+                        <CardContent className="p-0">
                             <Table>
                                 <TableHeader>
                                     <TableRow>
-                                        {subscribers.length > 0 && Object.keys(subscribers[0]).map(key => (
-                                            <TableHead key={key}>{key}</TableHead>
-                                        ))}
+                                        <TableHead>Product Name</TableHead>
+                                        <TableHead>Bandwidth Up</TableHead>
+                                        <TableHead>Bandwidth Down</TableHead>
+                                        <TableHead>Session Limit</TableHead>
+                                        <TableHead>Subscribers</TableHead>
+                                        <TableHead className="text-right">Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {subscribers.map((subscriber) => (
-                                        <TableRow key={subscriber.id}>
-                                            {Object.entries(subscriber).map(([key, value]) => (
-                                                <TableCell key={key}>
-                                                    {key === 'pass' && !showPassword ? '********' : value}
-                                                </TableCell>
-                                            ))}
+                                    {products.map(product => (
+                                        <TableRow key={product.id}>
+                                            <TableCell className="font-medium">{product.name}</TableCell>
+                                            <TableCell>{product.bandwidthUp}</TableCell>
+                                            <TableCell>{product.bandwidthDown}</TableCell>
+                                            <TableCell>{product.sessionLimit}</TableCell>
+                                            <TableCell>{product.subscribers}</TableCell>
+                                            <TableCell className="text-right">
+                                                 <DropdownMenu>
+                                                    <DropdownMenuTrigger asChild><Button variant="ghost" size="icon"><MoreHorizontal /></Button></DropdownMenuTrigger>
+                                                    <DropdownMenuContent>
+                                                        <DropdownMenuItem><Pencil className="mr-2" /> Edit</DropdownMenuItem>
+                                                        <DropdownMenuItem className="text-destructive"><Trash2 className="mr-2" /> Delete</DropdownMenuItem>
+                                                    </DropdownMenuContent>
+                                                </DropdownMenu>
+                                            </TableCell>
                                         </TableRow>
                                     ))}
                                 </TableBody>
                             </Table>
-                        </div>
-                    </div>
-                </CardContent>
-                <CardFooter className="flex flex-col sm:flex-row justify-between items-center gap-4">
-                     <p className="text-sm text-muted-foreground text-center sm:text-left">
-                        A total of {subscribers.length} subscribers are in the system.
-                    </p>
-                    <div className="flex gap-2">
-                        <Button variant="outline" onClick={downloadCsv}>
-                            <Download className="mr-2" />
-                            Download CSV
-                        </Button>
-                        <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                                <Button variant="destructive">
-                                    <Trash2 className="mr-2" />
-                                    Delete and Re-upload
-                                </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                    <div className="mx-auto mb-4 flex items-center justify-center size-16 bg-destructive/10 rounded-full border border-destructive/20">
-                                        <FileWarning className="size-8 text-destructive" />
-                                    </div>
-                                    <AlertDialogTitle className="text-center">Are you absolutely sure?</AlertDialogTitle>
-                                    <AlertDialogDescription className="text-center">
-                                        This will permanently delete all current subscriber data. You can download the data first.
-                                        You will be prompted to upload a new CSV file.
-                                    </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                    <AlertDialogAction onClick={handleDeleteAndReupload} className="bg-destructive hover:bg-destructive/90">
-                                        Yes, delete and re-upload
-                                    </AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
-                         <Input
-                            ref={fileInputRef}
-                            type="file"
-                            className="hidden"
-                            accept=".csv"
-                            onChange={(e) => { if (e.target.files?.[0]) handleFileSelect(e.target.files[0]) }}
-                        />
-                    </div>
-                </CardFooter>
-            </Card>
+                        </CardContent>
+                     </Card>
+                </TabsContent>
+            </Tabs>
         </div>
     );
-}
+
+    
