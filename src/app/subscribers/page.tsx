@@ -73,7 +73,7 @@ export default function SubscribersPage() {
     return (
         <div className="mx-auto max-w-7xl space-y-8">
             <Tabs defaultValue="subscribers">
-                <TabsList className="grid w-full grid-cols-3 max-w-lg">
+                <TabsList className="max-w-lg">
                     <TabsTrigger value="subscribers">
                         <Users2 className="mr-2" /> Subscribers
                     </TabsTrigger>
